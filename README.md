@@ -14,7 +14,9 @@ Stanford CS336 · 2026 春季
 | Llama 3.1 8B SFT | 1 个 epoch，6,727 次更新，最终验证 loss **1.4154** | 1 × RTX PRO 6000 Blackwell，96 GB · [W&B](https://wandb.ai/2980499757-xidian-university/cs336-sft/runs/jl1ycos9) |
 | Llama 3.1 8B DPO | 1 个 epoch，770 次更新，最高 HH 验证准确率 **52.50%** | 2 × A800 SXM4，每张 80 GB · [W&B](https://wandb.ai/2980499757-xidian-university/cs336-dpo/runs/pf9xk33u) |
 
-双卡实验都在同一台机器上。GRPO 的 GPU 0 训练，GPU 1 用 vLLM 生成回答；DPO 的 GPU 0 训练，GPU 1 运行固定参考模型。SFT、DPO 的记录用时分别约为 **6 小时 33 分钟**和 **2 小时 23 分钟**。评测产物未记录具体显卡型号；70B AlpacaEval 裁判配置为双卡张量并行。[SFT 与 DPO 报告](reports/writeup.pdf#page=41) · [裁判配置](scripts/alpaca_eval_vllm_llama3_3_70b_fn/configs.yaml)
+GRPO 用 GPU 0 训练，GPU 1 通过 vLLM 生成回答。DPO 用 GPU 0 训练，GPU 1 运行固定参考模型。SFT 和 DPO 的记录用时分别约为 **6 小时 33 分钟**和 **2 小时 23 分钟**。[SFT 报告](reports/writeup.pdf#page=41) · [DPO 报告](reports/writeup.pdf#page=47)
+
+70B 裁判使用双卡张量并行。评测文件未记录实际使用的显卡型号。[裁判配置](scripts/alpaca_eval_vllm_llama3_3_70b_fn/configs.yaml)
 
 ## 评测结果
 
@@ -26,7 +28,7 @@ Stanford CS336 · 2026 春季
 | ---: | ---: | ---: |
 | 0.38% | 0.00% | **18.95%** |
 
-**标准 GRPO** 使用 1,024 道验证题，表中为各种子第 200 步的准确率。跨种子的样本标准差为 **1.14 个百分点**。
+**标准 GRPO** 使用 1,024 道验证题，每题生成 8 条回答，对全部 8,192 条回答计算准确率。表中为各种子第 200 步的结果，跨种子的样本标准差为 **1.14 个百分点**。
 
 | Seed 0 | Seed 1 | Seed 2 | Seed 3 | 平均 |
 | ---: | ---: | ---: | ---: | ---: |
@@ -153,7 +155,7 @@ MMLU 和 GSM8K 会直接按答案判分。AlpacaEval 和 SimpleSafetyTests 生�
 
 #### 70B 裁判评分
 
-把裁判配置里的 `model_name` 填为本地 70B 权重的绝对路径，保留双卡张量并行。AlpacaEval 读取课程提供的 GPT-4 Turbo 参考回答。[裁判配置](scripts/alpaca_eval_vllm_llama3_3_70b_fn/configs.yaml)
+把裁判配置里的 `model_name` 填为本地 70B 权重的绝对路径，保留双卡张量并行。AlpacaEval 读取课程提供的 GPT-4 Turbo 参考回答，裁判缓存和评分结果写入本次复现目录。[裁判配置](scripts/alpaca_eval_vllm_llama3_3_70b_fn/configs.yaml)
 
 ~~~bash
 OUT=outputs/repro/dpo
@@ -163,6 +165,7 @@ CUDA_VISIBLE_DEVICES=0,1 uv run --no-sync alpaca_eval \
   --reference_outputs data/alpaca_eval/alpaca_eval_gpt4_turbo.json \
   --annotators_config scripts/alpaca_eval_vllm_llama3_3_70b_fn --base-dir . \
   --name llama-3.1-8b-dpo --fn_metric get_length_controlled_winrate \
+  --caching_path "$OUT/alpaca_eval_annotation_cache.json" \
   --output_path "$OUT/alpaca_eval_judge"
 
 CUDA_VISIBLE_DEVICES=0,1 uv run --no-sync python -m scripts.evaluate_safety \
