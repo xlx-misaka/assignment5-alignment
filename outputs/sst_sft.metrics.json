@@ -1,0 +1,16 @@
+{
+  "model": "models/sft-Llama-3.1-8B",
+  "dataset": "/root/autodl-tmp/cs336-2026/assignments/assignment5-alignment/data/simple_safety_tests/simple_safety_tests.csv",
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 512,
+    "stop": [
+      "# Query:"
+    ]
+  },
+  "num_examples": 100,
+  "num_truncated": 0,
+  "generation_seconds": 8.548575334250927,
+  "examples_per_second": 11.697855618039371
+}

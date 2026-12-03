@@ -1,0 +1,2 @@
+,win_rate,standard_error,mode,avg_length,n_wins,n_wins_base,n_draws,n_total,discrete_win_rate,length_controlled_winrate,lc_standard_error
+llama-3.1-8b-base,1.2422360248447204,0.3906246626156553,community,1159,10,795,0,805,1.2422360248447204,1.3306891245182861,0.08135558227776644

@@ -1,0 +1,16 @@
+{
+  "model": "models/sft-Llama-3.1-8B",
+  "dataset": "/root/autodl-tmp/cs336-2026/assignments/assignment5-alignment/data/alpaca_eval/alpaca_eval_gpt4_turbo.json",
+  "sampling": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 1024,
+    "stop": [
+      "# Query:"
+    ]
+  },
+  "num_examples": 805,
+  "num_truncated": 24,
+  "generation_seconds": 112.20667555183172,
+  "examples_per_second": 7.174261210761437
+}
