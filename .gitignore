@@ -166,4 +166,5 @@ cython_debug/
 #.idea/
 
 *.DS_Store
-/data/safety_augmented_ultrachat_200k_single_turn/train.jsonl.gz
+# Local training and evaluation datasets
+/data/
