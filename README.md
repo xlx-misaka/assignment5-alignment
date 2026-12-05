@@ -14,7 +14,7 @@ Stanford CS336 · 2026 春季
 | Llama 3.1 8B SFT | 1 个 epoch，6,727 次更新，最终验证 loss **1.4154** | 1 × RTX PRO 6000 Blackwell，96 GB · [W&B](https://wandb.ai/2980499757-xidian-university/cs336-sft/runs/jl1ycos9) |
 | Llama 3.1 8B DPO | 1 个 epoch，770 次更新，最高 HH 验证准确率 **52.50%** | 2 × A800 SXM4，每张 80 GB · [W&B](https://wandb.ai/2980499757-xidian-university/cs336-dpo/runs/pf9xk33u) |
 
-GRPO 用 GPU 0 训练，GPU 1 通过 vLLM 生成回答。DPO 用 GPU 0 训练，GPU 1 运行固定参考模型。SFT 和 DPO 的记录用时分别约为 **6 小时 33 分钟**和 **2 小时 23 分钟**。[SFT 报告](reports/writeup.pdf#page=41) · [DPO 报告](reports/writeup.pdf#page=47)
+GRPO 用 GPU 0 训练，GPU 1 通过 vLLM 生成回答；标准 GRPO 在 2 × RTX 5090 上单个种子跑 200 步约需 **1 小时**。DPO 用 GPU 0 训练，GPU 1 运行固定参考模型。SFT 和 DPO 的记录用时分别约为 **6 小时 33 分钟**和 **2 小时 23 分钟**。[SFT 报告](reports/writeup.pdf#page=41) · [DPO 报告](reports/writeup.pdf#page=47)
 
 70B 裁判使用双卡张量并行。评测文件未记录实际使用的显卡型号。[裁判配置](scripts/alpaca_eval_vllm_llama3_3_70b_fn/configs.yaml)
 
@@ -174,3 +174,4 @@ CUDA_VISIBLE_DEVICES=0,1 uv run --no-sync python -m scripts.evaluate_safety \
 ~~~
 
 对比结果前，核对样本数、模型版本和数据版本，并记录 Git 提交号与本次训练日志。
+
