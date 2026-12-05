@@ -174,4 +174,3 @@ CUDA_VISIBLE_DEVICES=0,1 uv run --no-sync python -m scripts.evaluate_safety \
 ~~~
 
 对比结果前，核对样本数、模型版本和数据版本，并记录 Git 提交号与本次训练日志。
-
