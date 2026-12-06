@@ -110,13 +110,27 @@ uv sync --locked --extra gpu
 | DPO | `data/hh/` 下的 `harmless-base`、`helpful-base`、`helpful-online`、`helpful-rejection-sampled` 四个 `.jsonl.gz` 文件 |
 | 其余评测 | `data/mmlu/test/`、`data/alpaca_eval/alpaca_eval_gpt4_turbo.json`、`data/simple_safety_tests/simple_safety_tests.csv` |
 
-> **说明**：课程预处理的 SFT 数据位于共享卷 `/mnt/cs336-a5-supplement/data/`（外部环境需自行准备至 `data/`）。下载 Llama 权重前，请先在 Hugging Face 获得对应模型的访问权限并登录，详见 [课程数据说明](cs336_spring2026_assignment5_supplement_safety_rlhf.pdf)。
+> **说明**：课程预处理的 SFT 数据位于共享卷 `/mnt/cs336-a5-supplement/data/`（外部环境需自行准备至 `data/`）。从 Hugging Face 下载 Llama 权重前需先申请模型访问权限并登录（详见 [课程数据说明](cs336_spring2026_assignment5_supplement_safety_rlhf.pdf)）；国内网络环境也可改用魔搭社区（ModelScope）下载到相同目录。
+
+#### 方式一：Hugging Face
 
 ~~~bash
 uv run --no-sync hf download allenai/OLMo-2-0425-1B --local-dir models/OLMo-2-0425-1B
 uv run --no-sync hf download meta-llama/Llama-3.1-8B --local-dir models/Llama-3.1-8B
 # 重跑 70B 裁判评分时下载
 uv run --no-sync hf download meta-llama/Llama-3.3-70B-Instruct --local-dir models/Llama-3.3-70B-Instruct
+~~~
+
+#### 方式二：魔搭社区（ModelScope）
+
+~~~bash
+# pyproject.toml 未默认包含 modelscope，可先临时安装
+pip install modelscope
+
+modelscope download --model allenai/OLMo-2-0425-1B --local_dir models/OLMo-2-0425-1B
+modelscope download --model LLM-Research/Meta-Llama-3.1-8B --local_dir models/Llama-3.1-8B
+# 重跑 70B 裁判评分时下载
+modelscope download --model LLM-Research/Llama-3.3-70B-Instruct --local_dir models/Llama-3.3-70B-Instruct
 ~~~
 
 ### 3. GSM8K 基线与 GRPO
