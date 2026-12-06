@@ -15,7 +15,7 @@
 | 已完成训练 | 训练规模 | 核心验证指标 | 硬件与用时 | 日志与报告 |
 | --- | --- | --- | --- | --- |
 | **标准 GRPO**（on-policy） | 4 个随机种子，每个 200 步 | GSM8K 验证集最终平均准确率 **45.66%** | 2 × RTX 5090（每张 32 GB），每个种子约 1 小时 | [W&B](https://wandb.ai/2980499757-xidian-university/cs336-grpo/runs) · [曲线](reports/writeup.pdf#page=12) |
-| **Llama 3.1 8B SFT** | 1 个 epoch，6,727 次更新 | 最终损失 **1.4154** | 1 × RTX PRO 6000 Blackwell（96 GB），约 6 小时 33 分钟 | [W&B](https://wandb.ai/2980499757-xidian-university/cs336-sft/runs/jl1ycos9) · [报告](reports/writeup.pdf#page=41) |
+| **Llama 3.1 8B SFT** | 1 个 epoch，6,727 次更新 | 最终验证损失 **1.4154** | 1 × RTX PRO 6000 Blackwell（96 GB），约 6 小时 33 分钟 | [W&B](https://wandb.ai/2980499757-xidian-university/cs336-sft/runs/jl1ycos9) · [报告](reports/writeup.pdf#page=41) |
 | **Llama 3.1 8B DPO** | 1 个 epoch，770 次更新 | HH 验证集最高准确率 **52.50%**（第 100 步） | 2 × A800 SXM4（每张 80 GB），约 2 小时 23 分钟 | [W&B](https://wandb.ai/2980499757-xidian-university/cs336-dpo/runs/pf9xk33u) · [报告](reports/writeup.pdf#page=47) |
 
 - **双卡分工**：GRPO 与 DPO 均在 GPU 0 上执行策略模型训练；GPU 1 在 GRPO 中通过 vLLM 生成回答，在 DPO 中运行冻结的参考模型。
