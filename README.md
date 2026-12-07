@@ -69,6 +69,7 @@
 
 ## 后续实验清单
 
+- [ ] **GRPO 显存核对**：当前实验配置在 24 GB 显存下不足；记录 OOM 所在阶段、运行配置和两张卡的显存峰值，再确认后续实验的硬件需求。
 - [ ] **学习率扫描**：以已完成的 `1e-5` 为对照，补跑更高和更低的学习率。
 - [ ] **提示词比较**：为 `question_only` 和 `r1_zero_three_shot` 各运行 4 个随机种子。
 - [ ] **同策略变体**：为 GRPO constant、Dr. GRPO、RFT 和 MaxRL 各运行 4 个随机种子。
@@ -84,6 +85,9 @@
 
 - **环境要求**：Python **3.12**（`>=3.12,<3.13`）与 `uv`；GPU 依赖使用 CUDA 12.9 版 PyTorch 与 `vllm==0.19.1`（见 [pyproject.toml](pyproject.toml)）。
 - **GPU 需求**：提示词基线、SFT 与 8B 评测使用 **1 张 GPU**；GRPO、DPO（`cuda:0` + `cuda:1`）和 70B 裁判评分（`tensor_parallel_size: 2`）需要 **2 张 GPU**。
+- **GRPO 显存限制**：当前实验配置在 **24 GB 显存下不足**。已有标准 GRPO 的完成记录使用 **2 × RTX 5090（每张 32 GB）**；该记录不代表所有变体均能在相同显存下运行，详见 [GRPO 运行清单](reports/TODO_GRPO.md)。
+
+**项目路径**：当前本地仓库根目录为 `/home/xlx-misaka/projects/assignment5-alignment`，不在 `cs336-2026/assignments/` 下。AutoDL 上请使用实际上传或克隆的仓库目录；下文的 `data/`、`models/`、`outputs/` 等路径均相对于仓库根目录。
 
 从仓库根目录安装依赖并运行 CPU 单元测试（现有测试记录为 **26 项通过**）：
 

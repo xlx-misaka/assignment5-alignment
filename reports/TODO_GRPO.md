@@ -2,21 +2,25 @@
 
 OLMo-2-0425-1B 在 GSM8K 上训练。脚本固定用 **GPU 0 训练、GPU 1 生成**，并自行启动 vLLM。现有报告已记录 50 步正确性检查和标准 on-policy 的四个 seed，最终验证准确率平均 **45.66%**。优先复用对应的 W&B 曲线和样本。[标准 GRPO 报告](outputs/grpo_experiments_standard_on_policy.pdf)
 
-## 显存要求与租卡建议
+## 显存要求与当前状态
 
-| 选择 | 同机显存 | 怎么选 |
+| 状态 | 同机显存 | 说明 |
 | --- | --- | --- |
-| 预算优先 | **2× RTX 4090 24 GB** | 每张 24 GB 可作为试跑起点。先看两张卡在加载、训练和验证时的峰值 |
-| 余量优先 | **2× RTX 5090 32 GB** | 正式跑多组变体时优先考虑，尤其是使用 FP32 log-prob 的 GSPO |
+| 当前显存阻塞 | **每张 24 GB** | 用户反馈当前 GRPO 实验显存不足，不再将双张 24 GB 卡作为当前配置的试跑建议；OOM 阶段和显存峰值待记录 |
+| 已有标准 GRPO 完成记录 | **2× RTX 5090 32 GB** | 标准 on-policy 四种子实验已完成；其他变体（包括 GSPO）的显存需求仍需单独核对 |
 
-GPU 0 要容纳权重、梯度、优化器状态和训练激活，显存峰值随回答长度变化。GPU 1 主要用于 vLLM 权重和 KV cache。以上是估算，可在另一个终端用 `nvidia-smi -l 1` 观察两张卡的用量，跑到 GSPO 时再核对一次。比较租金时，用整台实例的小时价乘以预计运行时间。[AutoDL GPU 选型](https://www.autodl.com/docs/gpu/) · [NVIDIA 5090 与 4090 规格](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/)
+GPU 0 要容纳权重、梯度、优化器状态和训练激活，显存峰值随回答长度变化。GPU 1 主要用于 vLLM 权重和 KV cache。两张卡分工不同，显存不能简单相加作为单卡可用容量。可在另一个终端用 `nvidia-smi -l 1` 观察两张卡的用量，跑到 GSPO 时再核对一次。
+
+- [ ] 记录 24 GB 显存不足发生在模型加载、rollout 生成、训练反向传播还是验证阶段，并保存 OOM 日志、实验配置和两张卡的显存峰值；后续实验启动前核对显存余量。
 
 ## 1. 准备环境
 
 - [ ] 在 AutoDL 的 Bash 终端进入作业根目录，检查两张 GPU、模型和数据。
 
+项目不在 `cs336-2026/assignments/` 下。当前本地仓库为 `/home/xlx-misaka/projects/assignment5-alignment`；下面的 AutoDL 路径仅为示例，请按实际上传或克隆位置调整。后续命令均在仓库根目录执行。
+
 ~~~bash
-cd /root/autodl-tmp/cs336-2026/assignments/assignment5-alignment
+cd /root/autodl-tmp/assignment5-alignment
 nvidia-smi
 ls -lh models/OLMo-2-0425-1B/config.json \
   data/gsm8k/train.jsonl data/gsm8k/test.jsonl
