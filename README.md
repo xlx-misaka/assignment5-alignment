@@ -28,7 +28,7 @@
 
 - **提示词基线**（1,319 道测试题）：
 
-| `question_only` | `r1_zero` | 三样本提示 | 逐题结果 |
+| `question_only` | `r1_zero` | `r1_zero_three_shot`（三样本） | 逐题结果 |
 | ---: | ---: | ---: | --- |
 | 0.38% | 0.00% | **18.95%** | [prompting_baselines.json](outputs/prompting_baselines.json) |
 
@@ -63,19 +63,27 @@
 | **GRPO** | 提示词基线、回答掩码、奖励与优势、同策略与异策略更新，以及 GRPO constant、Dr. GRPO、RFT、MaxRL、GSPO 等变体 | [基线](cs336_alignment/prompting_baselines.py) · [训练](cs336_alignment/train_utils.py) · [实验](cs336_alignment/grpo_experiments.py) |
 | **SFT** | 定长指令数据打包、全参数微调、验证及模型保存 | [数据打包](cs336_alignment/data_utils.py) · [训练](scripts/train_sft.py) |
 | **DPO** | 加载 HH 偏好数据、计算 DPO 损失、支持梯度累积、保存最佳检查点与断点续训 | [HH 数据](cs336_alignment/hh_data.py) · [损失](cs336_alignment/loss_utils.py) · [训练](scripts/train_dpo.py) |
-| **评测与裁判** | 按答案为 MMLU 和 GSM8K 判分，使用 Llama 3.3 70B Instruct 为 AlpacaEval 和 SimpleSafetyTests 评分 | [评测结果文件](outputs/) · [安全评测](scripts/evaluate_safety.py) · [裁判配置](scripts/alpaca_eval_vllm_llama3_3_70b_fn/configs.yaml) |
+| **评测与裁判** | 按答案为 MMLU 和 GSM8K 判分，使用 Llama 3.3 70B Instruct 为 AlpacaEval 和 SimpleSafetyTests 评分 | [评测工具](cs336_alignment/eval_utils.py) · [评测结果](outputs/) · [安全评测](scripts/evaluate_safety.py) · [裁判配置](scripts/alpaca_eval_vllm_llama3_3_70b_fn/configs.yaml) |
 
 ---
 
 ## 后续实验清单
 
-- [ ] **GRPO 显存核对**：当前实验配置在 24 GB 显存下不足；记录 OOM 所在阶段、运行配置和两张卡的显存峰值，再确认后续实验的硬件需求。
-- [ ] **学习率扫描**：以已完成的 `1e-5` 为对照，补跑更高和更低的学习率。
-- [ ] **提示词比较**：为 `question_only` 和 `r1_zero_three_shot` 各运行 4 个随机种子。
-- [ ] **同策略变体**：为 GRPO constant、Dr. GRPO、RFT 和 MaxRL 各运行 4 个随机种子。
-- [ ] **异策略变体**：为 naive、无裁剪、GRPO clip 和 GSPO 各运行 4 个随机种子。
-- [ ] **自定义估计器**：在现有方法上只改动一项，构建自定义策略梯度估计器，并用多个随机种子比较结果。
-- [ ] **报告与图表同步**：将新增实验的曲线和对比分析补充到 [实验报告](reports/writeup.pdf)；DPO 报告已包含根据离线日志绘制的验证曲线，如需网页截图，可在 [DPO 的 W&B 日志](https://wandb.ai/2980499757-xidian-university/cs336-dpo/runs/pf9xk33u) 中截取 `eval/accuracy` 图表。
+当前主作业待补齐的实验集中在 GRPO 消融与变体对比，详细执行步骤见 [GRPO 运行清单](reports/TODO_GRPO.md)：
+
+### 阻塞核对与实验运行
+
+- [ ] **GRPO 显存核对**：当前配置在 24 GB 显存下不足；记录 OOM 阶段、运行配置与双卡显存峰值，再确认后续实例选型。
+- [ ] **学习率扫描**（`_run_learning_rate_ablation_on_policy`）：以已完成的 `1e-5` 为对照，补跑 `3e-6`、`3e-5`、`1e-4`。
+- [ ] **提示词消融**（`_run_prompt_ablation_on_policy`）：为 `question_only` 和 `r1_zero_three_shot_gsm8k` 各运行 4 个随机种子。
+- [ ] **同策略变体**（`_run_variant_ablation_on_policy`）：为 `GRPO_constant`、`Dr. GRPO`、`RFT` 和 `MaxRL` 各运行 4 个随机种子。
+- [ ] **异策略变体**（`_run_variant_ablation_off_policy`）：为 `none`（`offpolicy_naive`）、`noclip`、`grpo`（`GRPO clip`）和 `gspo` 各运行 4 个随机种子。
+- [ ] **自定义估计器**（`try_your_own`）：在现有方法上仅改动一项构建新策略梯度估计器，并用多个随机种子对比结果。
+
+### 报告与图表同步
+
+- [ ] **补充实验报告**：将新增实验的曲线、样本观察与对比分析同步到 [实验报告](reports/writeup.pdf)。
+  > **备注**：DPO 报告已包含根据离线日志绘制的验证曲线；如需网页原图，可在 [DPO 的 W&B 日志](https://wandb.ai/2980499757-xidian-university/cs336-dpo/runs/pf9xk33u) 中截取 `eval/accuracy` 图表。
 
 ---
 
@@ -85,18 +93,18 @@
 
 - **环境要求**：Python **3.12**（`>=3.12,<3.13`）与 `uv`；GPU 依赖使用 CUDA 12.9 版 PyTorch 与 `vllm==0.19.1`（见 [pyproject.toml](pyproject.toml)）。
 - **GPU 需求**：提示词基线、SFT 与 8B 评测使用 **1 张 GPU**；GRPO、DPO（`cuda:0` + `cuda:1`）和 70B 裁判评分（`tensor_parallel_size: 2`）需要 **2 张 GPU**。
-- **GRPO 显存限制**：当前实验配置在 **24 GB 显存下不足**。已有标准 GRPO 的完成记录使用 **2 × RTX 5090（每张 32 GB）**；该记录不代表所有变体均能在相同显存下运行，详见 [GRPO 运行清单](reports/TODO_GRPO.md)。
+- **GRPO 显存限制**：当前实验配置在 **24 GB 显存下不足**。已有标准 GRPO 的完成记录使用 **2 × RTX 5090（每张 32 GB）**；其余变体是否适用相同显存仍需单独核对，详见 [GRPO 运行清单](reports/TODO_GRPO.md)。
 
-**项目路径**：当前本地仓库根目录为 `/home/xlx-misaka/projects/assignment5-alignment`，不在 `cs336-2026/assignments/` 下。AutoDL 上请使用实际上传或克隆的仓库目录；下文的 `data/`、`models/`、`outputs/` 等路径均相对于仓库根目录。
+> **路径说明**：当前本地仓库根目录为 `/home/xlx-misaka/projects/assignment5-alignment`（不在 `cs336-2026/assignments/` 下）；在 AutoDL 等远程环境使用时，请先 `cd` 到实际仓库根目录，下文的 `data/`、`models/`、`outputs/` 均相对根目录。
 
-从仓库根目录安装依赖并运行 CPU 单元测试（现有测试记录为 **26 项通过**）：
+安装基础依赖并运行 CPU 单元测试（现有测试记录为 **26 项通过**）：
 
 ~~~bash
 uv sync --locked
 uv run --no-sync pytest -q
 ~~~
 
-在配有 NVIDIA GPU 的 Linux x86-64 环境中检查显卡状态并安装 GPU 依赖：
+在配有 NVIDIA GPU 的 Linux x86-64 环境中检查显卡并安装 GPU 依赖：
 
 ~~~bash
 nvidia-smi
