@@ -1,10 +1,10 @@
+from argparse import ArgumentParser
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
 from cs336_alignment.drgrpo_grader import question_only_reward_fn, r1_zero_reward_fn
-from cs336_alignment.train_utils import train_grpo
 
 
 def _run_grpo_on_policy_experiments(
@@ -16,6 +16,8 @@ def _run_grpo_on_policy_experiments(
     group_name: str | None = None,
     variant: Literal["standard", "constant", "Dr", "RFT", "MaxRL"] = "standard",
 ):
+    from cs336_alignment.train_utils import train_grpo
+
     model_id = "models/OLMo-2-0425-1B"
 
     with open(prompt_path, encoding="utf-8") as f:
@@ -102,6 +104,8 @@ def _run_grpo_off_policy_experiments(
     group_name: str | None = None,
     importance_reweighting_method: Literal["none", "noclip", "grpo", "gspo"] = "none",
 ):
+    from cs336_alignment.train_utils import train_grpo
+
     model_id = "models/OLMo-2-0425-1B"
 
     with open(prompt_path, encoding="utf-8") as f:
@@ -317,17 +321,36 @@ def _run_variant_ablation_off_policy():
         )
 
 
+def main(argv: list[str] | None = None) -> None:
+    workflows: dict[str, Callable[[], None]] = {
+        "smoke": _run_smoke_on_policy,
+        "correctness": _run_correctness_check_on_policy,
+        "standard": _run_4_seed_experiments_on_policy,
+        "learning-rate": _run_learning_rate_ablation_on_policy,
+        "prompt": _run_prompt_ablation_on_policy,
+        "variant-on": _run_variant_ablation_on_policy,
+        "variant-off": _run_variant_ablation_off_policy,
+    }
+    sweep = ("learning-rate", "prompt", "variant-on", "variant-off")
+
+    parser = ArgumentParser(description="Run one GRPO workflow or the full ablation sweep.")
+    parser.add_argument(
+        "workflow",
+        choices=(*workflows, "all"),
+        help="'all' runs only the four ablation workflows, in sequence.",
+    )
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Print the selected workflows without training."
+    )
+    args = parser.parse_args(argv)
+
+    selected = sweep if args.workflow == "all" else (args.workflow,)
+    if args.dry_run:
+        print("GRPO plan: " + " -> ".join(selected))
+        return
+    for workflow in selected:
+        workflows[workflow]()
+
+
 if __name__ == "__main__":
-    # _run_smoke_on_policy()
-
-    # _run_correctness_check_on_policy()
-
-    # _run_4_seed_experiments_on_policy()
-
-    _run_learning_rate_ablation_on_policy()
-
-    _run_prompt_ablation_on_policy()
-
-    _run_variant_ablation_on_policy()
-
-    _run_variant_ablation_off_policy()
+    main()

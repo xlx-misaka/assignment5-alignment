@@ -1,7 +1,7 @@
 # GRPO 实验运行与核对清单
 
 > **模型与任务**：`OLMo-2-0425-1B` × GSM8K（`cuda:0` 训练策略模型、`cuda:1` 运行 vLLM 服务，固定端口 `8000`）  
-> **参考文档**：[项目 README](../README.md) · [实验报告（GRPO 部分）](writeup.pdf#page=11) · [课程题面](../cs336_spring2026_assignment5_alignment.pdf) · [实验入口](../cs336_alignment/grpo_experiments.py#L320)
+> **参考文档**：[项目 README](../README.md) · [实验报告（GRPO 部分）](writeup.pdf#page=11) · [课程题面](../cs336_spring2026_assignment5_alignment.pdf) · [实验入口](../cs336_alignment/grpo_experiments.py)
 
 ---
 
@@ -75,12 +75,16 @@ uv run --no-sync hf download allenai/OLMo-2-0425-1B \
   --local-dir models/OLMo-2-0425-1B
 ~~~
 
-### 2. 切换实验入口
+### 2. 选择实验模式
 
-- [ ] 打开 [实验入口](../cs336_alignment/grpo_experiments.py#L320)，在 `if __name__ == "__main__":` 中**每次仅启用一项**实验（各组均占用双卡与端口 `8000`，需串行执行）：
-  - 当前默认启用的是 `_run_learning_rate_ablation_on_policy()`。
-  - 若启用第 333 行的 `# _run_variant_ablation_off_policy`，取消注释后记得补全括号 `()`。
-  - 若后续变体准备采用调优后的学习率，运行前核对默认 `learning_rate = 1e-5` 及对照组设置。
+[实验入口](../cs336_alignment/grpo_experiments.py)没有默认模式，不需要改源码。每次选一个模式，所有训练均占用双卡及端口 `8000`，不要并行启动。
+
+- 换机先选 `smoke`（2 步），但它不降低每步生成规模，不能绕过已知的 24 GB 显存不足。
+- 单组消融选 `learning-rate`、`prompt`、`variant-on` 或 `variant-off`。学习率组仍含 `1e-5` 对照；若后续变体用调优后的学习率，先核对对照设置。
+- 复现已有基线可选 `correctness`（50 步）或 `standard`（标准四种子）。
+- 只有明确要串行跑完四组消融时才选 `all`，共 44 次双卡训练，不含试跑、正确性检查或标准四种子。
+
+启动前可预览，例如 `uv run --no-sync python -m cs336_alignment.grpo_experiments all --dry-run`，不会启动训练。
 
 ### 3. 启动训练与保存日志
 
@@ -92,16 +96,16 @@ uv run --no-sync hf download allenai/OLMo-2-0425-1B \
 uv run --no-sync wandb login
 ~~~
 
-- [ ] 启动运行并保存终端日志（`GRPO_JOB` 按本次实验修改，如 `smoke`、`learning-rate`、`prompt`、`variant-on`、`variant-off`）：
+- [ ] 启动运行并保存终端日志（`GRPO_JOB` 按本次实验修改，示例默认选 `smoke`）：
 
 ~~~bash
 mkdir -p outputs/grpo_logs
-GRPO_JOB=learning-rate
+GRPO_JOB=smoke
 GRPO_LOG="outputs/grpo_logs/$GRPO_JOB-$(date +%Y%m%d-%H%M%S).log"
 set -o pipefail
 
 CUDA_VISIBLE_DEVICES=0,1 WANDB_MODE=online \
-  uv run --no-sync python -m cs336_alignment.grpo_experiments \
+  uv run --no-sync python -m cs336_alignment.grpo_experiments "$GRPO_JOB" \
   2>&1 | tee "$GRPO_LOG"
 ~~~
 

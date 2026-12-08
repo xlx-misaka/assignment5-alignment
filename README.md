@@ -154,12 +154,28 @@ CUDA_VISIBLE_DEVICES=0 uv run --no-sync python -m cs336_alignment.prompting_base
   --output outputs/repro/prompting_baselines.json
 ~~~
 
-GRPO 脚本在 [入口配置](cs336_alignment/grpo_experiments.py#L320) 的 `__main__` 中默认运行学习率扫描（`_run_learning_rate_ablation_on_policy()`）。复现标准 GRPO 时，建议先切换为 `_run_smoke_on_policy()` 试跑 2 步，确认双卡正常运行后再切换为 `_run_4_seed_experiments_on_policy()` 并执行同一命令（若取消第 333 行 `# _run_variant_ablation_off_policy` 的注释，记得补全 `()`）：
+GRPO 入口必须显式指定一个实验模式，不带参数会退出，不启动训练。先选 `smoke` 试跑 2 步；确认双卡正常后，用 `standard` 复现标准四种子实验：
 
 ~~~bash
 CUDA_VISIBLE_DEVICES=0,1 WANDB_MODE=offline \
-  uv run --no-sync python -m cs336_alignment.grpo_experiments
+  uv run --no-sync python -m cs336_alignment.grpo_experiments smoke
 ~~~
+
+| 模式 | 运行内容 |
+| --- | --- |
+| `smoke` / `correctness` / `standard` | 2 步试跑 / 50 步检查 / 标准四种子 |
+| `learning-rate` | 4 个学习率（含 `1e-5` 对照） |
+| `prompt` | 两种提示词，每种 4 个种子 |
+| `variant-on` / `variant-off` | 仅同策略 / 仅异策略变体，各 16 次 |
+| `all` | 依次执行四组消融，共 44 次双卡训练；不含试跑、正确性检查或标准四种子 |
+
+可在任一模式后加 `--dry-run` 预览，不启动训练，例如：
+
+~~~bash
+uv run --no-sync python -m cs336_alignment.grpo_experiments all --dry-run
+~~~
+
+双卡试跑减少的是步数和验证题数，不代表每卡 24 GB 的显存问题已解决。换机和日志步骤见 [AutoDL 双卡执行说明](reports/TODO_GRPO.md#三autodl-双卡执行步骤)。
 
 ### 4. SFT 与 DPO 训练
 
